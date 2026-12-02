@@ -2,12 +2,14 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+// import '../test/fakes/fake_user_repository.dart'; // demo mode (see below)
 import 'app.dart';
 import 'core/api/api_client.dart';
 import 'core/storage/secure_store.dart';
 import 'features/auth/auth_model.dart';
 import 'features/profile/avatar_store.dart';
 import 'features/settings/settings_model.dart';
+import 'features/users/http_user_repository.dart';
 import 'features/users/user_repository.dart';
 import 'features/users/users_cache.dart';
 import 'features/users/users_model.dart';
@@ -25,6 +27,10 @@ Future<void> main() async {
 
   final api = ApiClient.real(store);
 
+  // The one place that chooses the repository:
+  final UserRepository repo = HttpUserRepository(api, UsersCache());
+  // final UserRepository repo = FakeUserRepository(); // demo: no network (also uncomment the import)
+
   runApp(
     MultiProvider(
       providers: [
@@ -36,9 +42,7 @@ Future<void> main() async {
         ChangeNotifierProvider(
           create: (_) => AuthModel(store, signedIn: signedIn),
         ),
-        ChangeNotifierProvider(
-          create: (_) => UsersModel(UserRepository(api, UsersCache()))..load(),
-        ),
+        ChangeNotifierProvider(create: (_) => UsersModel(repo)..load()),
       ],
       child: const App(),
     ),

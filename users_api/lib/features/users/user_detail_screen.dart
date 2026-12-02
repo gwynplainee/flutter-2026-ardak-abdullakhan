@@ -1,13 +1,12 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
-import 'package:provider/provider.dart';
 import 'package:url_launcher/url_launcher.dart';
 
-import '../../core/storage/secure_store.dart';
 import 'user.dart';
+import 'widgets/copy_token_button.dart';
 
-/// launchUrl answers false when nothing can handle the link
+/// launchUrl answers false when nothing can handle the link. Check it.
 Future<void> _open(BuildContext context, Uri uri) async {
   final messenger = ScaffoldMessenger.of(context);
   var ok = false;
@@ -69,7 +68,7 @@ class UserDetailScreen extends StatelessWidget {
               Icons.language,
               'Website',
               site,
-              onTap: () => _open(context, Uri.parse('https://$site')),
+              onTap: () => _open(context, Uri.parse('<https://$site>')),
             ),
           _tile(
             Icons.home,
@@ -82,24 +81,7 @@ class UserDetailScreen extends StatelessWidget {
             'Company',
             '${user.company.name}\n${user.company.catchPhrase}',
           ),
-          if (kDebugMode)
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: OutlinedButton.icon(
-                icon: const Icon(Icons.copy),
-                label: const Text('Copy token to clipboard'),
-                onPressed: () async {
-                  final store = context.read<SecureStore>();
-                  final messenger = ScaffoldMessenger.of(context);
-                  final token = await store.readToken();
-                  if (token == null) return;
-                  await Clipboard.setData(ClipboardData(text: token));
-                  messenger.showSnackBar(
-                    const SnackBar(content: Text('Token copied')),
-                  );
-                },
-              ),
-            ),
+          if (kDebugMode) const CopyTokenButton(),
         ],
       ),
     );

@@ -141,3 +141,41 @@ GET /users?id=3 -> 200, a LIST with one user (not an object).
 `pickImage` returns null on Cancel, `launchUrl` returns false when no app can open the link,
 and `request()` returns an enum with several values I must handle. Handle the No, and the
 feature keeps working without the photo.
+
+## Practice 13
+
+### Level 2: the arrange step I could not write
+I tried the "NoConnection sets error" test against the old UsersModel that built its own
+repository. The first line I could not write was the arrange step: the model created
+HttpUserRepository inside itself, so there was no place to hand it a fake, and any
+test would have gone to the real network.
+
+### Level 4: why widgets and not _buildHeader() methods
+A widget can be const (Flutter skips it when the parent rebuilds), has its own rebuild
+scope and BuildContext, and shows up by name in DevTools.
+It can also be pumped alone in a test, which a method of a bigger widget can never be.
+
+### Level 5: the annotated trace
+
+<paste the full trace here>
+
+1. **Message:** type 'double' is not a subtype of type 'String' in type cast
+2. **My first frame:** #0 Geo.fromJson (user.dart:<LL>:<CC>)
+3. **Path:** Geo.fromJson <- Address.fromJson <- User.fromJson <- FakeUserRepository.getAll
+   <- UsersModel.load (users_model.dart:<LL>:<CC>), <asynchronous suspension>
+4. **Data that went in:** field address.geo.lat of user id 1 was the number -37.3159 instead of the string "-37.3159".
+
+**Why #0 was the right place to throw and the wrong place to fix:** the cast `as String`
+is where the broken claim is made, and the message names it, so failing fast there is correct;
+but Geo knows nothing about servers or about what the user should see: only the repository,
+which owns the contract with the server, can turn it into a BadResponseException and let the
+screen show a generic error instead of a crash.
+
+Unhandled Exception: type 'double' is not a subtype of type 'String' in type cast   ← 1. THE MESSAGE
+#0      Geo.fromJson (package:users_api/features/users/user.dart:LL:CC)             ← 2. MY FIRST FRAME (line:column)
+#1      new Address.fromJson (package:users_api/features/users/user.dart:LL:CC)
+#2      new User.fromJson (package:users_api/features/users/user.dart:LL:CC)
+#3      FakeUserRepository.getAll.<anonymous closure> (…fake_user_repository.dart:…)
+...
+#N      UsersModel.load (package:users_api/features/users/users_model.dart:LL:CC)   ← 3. THE PATH reaches my model
+<asynchronous suspension>

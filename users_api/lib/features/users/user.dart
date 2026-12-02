@@ -75,7 +75,6 @@ class User {
     );
   }
 
-
   factory User.draft({
     required String name,
     required String username,

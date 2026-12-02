@@ -1,10 +1,7 @@
 import 'package:flutter/foundation.dart';
 
 import '../../core/storage/secure_store.dart';
-
-class LoginFailed implements Exception {
-  const LoginFailed();
-}
+import 'login_failed.dart';
 
 class AuthModel extends ChangeNotifier {
   AuthModel(this._store, {required bool signedIn}) : _signedIn = signedIn;
@@ -14,7 +11,7 @@ class AuthModel extends ChangeNotifier {
 
   bool get signedIn => _signedIn;
 
-  /// any password of 8+ characters works, after one second.
+  /// The fake: any password of 8+ characters works, after one second.
   Future<void> login(String email, String password) async {
     await Future<void>.delayed(const Duration(seconds: 1));
     if (password.length < 8) throw const LoginFailed();

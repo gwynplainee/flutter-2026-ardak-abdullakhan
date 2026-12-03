@@ -1,9 +1,12 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 
 import '../auth/auth_model.dart';
 import '../users/users_model.dart';
+import 'about_screen.dart';
 import 'settings_model.dart';
+import 'widgets/dev_host_tile.dart';
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -42,6 +45,15 @@ class SettingsScreen extends StatelessWidget {
               onChanged: (c) => settings.setCity(c),
             ),
           ),
+          ListTile(
+            leading: const Icon(Icons.info_outline),
+            title: const Text('About'),
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(builder: (_) => const AboutScreen()),
+            ),
+          ),
+          if (kDebugMode) const DevHostTile(),
           const Divider(),
           ListTile(
             leading: const Icon(Icons.logout),

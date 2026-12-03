@@ -9,7 +9,7 @@ import 'package:users_api/core/api/api_exception.dart';
 import 'package:users_api/features/users/http_user_repository.dart';
 
 import '../../fakes/fake_secure_store.dart';
-import '../../fakes/fake_user_repository.dart' show fakeUsers;
+import 'package:users_api/features/users/fake_user_repository.dart' show fakeUsers;
 import '../../fakes/fake_users_cache.dart';
 import '../../fixtures/users_json.dart';
 

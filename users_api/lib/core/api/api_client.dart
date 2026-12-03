@@ -17,7 +17,8 @@ class ApiClient {
   });
 
   /// The real client for the app.
-  factory ApiClient.real(SecureStore store) => ApiClient(http.Client(), store);
+  factory ApiClient.real(SecureStore store, {required String host}) =>
+      ApiClient(http.Client(), store, host: host);
 
   final http.Client _client;
   final SecureStore _store;

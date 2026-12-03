@@ -155,9 +155,7 @@ A widget can be const (Flutter skips it when the parent rebuilds), has its own r
 scope and BuildContext, and shows up by name in DevTools.
 It can also be pumped alone in a test, which a method of a bigger widget can never be.
 
-### Level 5: the annotated trace
 
-<paste the full trace here>
 
 1. **Message:** type 'double' is not a subtype of type 'String' in type cast
 2. **My first frame:** #0 Geo.fromJson (user.dart:<LL>:<CC>)
@@ -179,3 +177,108 @@ Unhandled Exception: type 'double' is not a subtype of type 'String' in type cas
 ...
 #N      UsersModel.load (package:users_api/features/users/users_model.dart:LL:CC)   ← 3. THE PATH reaches my model
 <asynchronous suspension>
+
+
+
+# Application Identity and Version
+
+Application ID:
+kz.yourname.users
+
+Version:
+1.0.0+1
+
+The first part (1.0.0) represents the human-readable
+application version.
+
+The second part (1) represents the build number used
+by the application store.
+
+The version name is primarily intended for users,
+while the build number is used by distribution platforms.
+
+The build number must increase with every new upload.
+
+## Version Test
+
+Changed version from 1.0.0+1 to 1.0.1+2.
+
+The About screen correctly displays:
+1.0.1 (2)
+
+## Signing Key Security
+
+The signing key is stored outside the project directory.
+
+The key.properties file and .jks files are ignored by Git.
+
+The signing key is backed up at:
+[Describe your backup location without revealing passwords]
+
+### Security Risks
+
+If someone obtains my signing key and applicationId,
+they may be able to sign an application that impersonates
+my application.
+
+Google Play App Signing helps protect the app signing key.
+Google manages the app signing key while the developer
+uses an upload key to authenticate uploaded bundles.
+
+### Removing Secrets from Git History
+
+If a secret was committed accidentally, deleting the file
+and adding it to .gitignore is not sufficient.
+
+Two useful commands:
+
+git filter-repo --path android/key.properties --invert-paths
+
+git push --force --all
+
+
+## Signing
+- Key backup: <where>, not the password.
+- keytool -printcert output:
+- Verifies
+  Verified using v1 scheme (JAR signing): false
+  Verified using v2 scheme (APK Signature Scheme v2): true
+  Verified using v3 scheme (APK Signature Scheme v3): false
+  Verified using v3.1 scheme (APK Signature Scheme v3.1): false
+  Verified using v4 scheme (APK Signature Scheme v4): false
+
+## If I had committed the key and the applicationId
+A classmate could sign an app with MY key and MY id and ship it as an "update" that devices
+accept as authentic (malware under my name). Play App Signing changes this: Google holds the real
+app-signing key and I keep only an upload key, which Google can reset if it leaks, so a leaked
+upload key is recoverable.
+
+## Scrubbing a file from git history (and then treat the key as compromised)
+git filter-repo --path android/key.properties --path upload-keystore.jks --invert-paths
+git push --force --all
+
+## Run / build
+```
+flutter run                                              # defaults (local, public host)
+flutter run --dart-define=USE_FAKES=true                 # no network, two fake users
+flutter run --dart-define-from-file=env/local.json       # local environment
+flutter build apk --release --dart-define-from-file=env/prod.json
+```
+
+## Developer host switch
+- fromEnvironment is a compile-time constant baked into the binary at build time; a tester cannot change it
+  without rebuilding, so a runtime choice needs runtime storage (shared_preferences).
+- It must never be visible in release: a user (or attacker) could point the app, and the Authorization
+  header with the token, at any server. kDebugMode is a const, so the compiler removes the code from release.
+
+## Crash logs
+Without symbols a release crash shows addresses only, such as
+`#00 abs 000000752c1f5a3c virt 00000000003a2a3c _kDartIsolateSnapshotInstructions+0x...`.
+With the symbols archived for that exact build:
+`flutter symbolize -i crash.txt -d releases\1.0.1+2\symbols\app.android-arm64.symbols`
+turns it back into file names and line numbers.
+
+## Sizes
+- app-arm64-v8a-release.apk: <N> MB
+- app-debug.apk: <N> MB
+

@@ -57,3 +57,12 @@ env/*.local.json
 
 # Release symbols
 build/symbols/
+
+# secrets
+*.jks
+*.keystore
+android/key.properties
+env/*.local.json
+
+# per-build artifacts
+releases/*/symbols/

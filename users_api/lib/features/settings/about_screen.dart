@@ -14,8 +14,11 @@ class AboutScreen extends StatefulWidget {
 class _AboutScreenState extends State<AboutScreen> {
   late final Future<PackageInfo> _info = PackageInfo.fromPlatform();
 
-  String get _mode =>
-      kReleaseMode ? 'release' : kProfileMode ? 'profile' : 'debug';
+  String get _mode => kReleaseMode
+      ? 'release'
+      : kProfileMode
+      ? 'profile'
+      : 'debug';
 
   @override
   Widget build(BuildContext context) {
